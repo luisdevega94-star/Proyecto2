@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Encuesta interactiva sobre percepción y necesidades del Portal Web de Egresados UNIPUTUMAYO">
+  <title>Encuesta Portal de Egresados UNIPUTUMAYO</title>
+  <style>
+    :root{
+      --primary:#0b6b3a;
+      --primary-dark:#064a29;
+      --primary-soft:#eaf6ef;
+      --accent:#e7a614;
+      --ink:#193126;
+      --muted:#617168;
+      --line:#d8e4dc;
+      --surface:#ffffff;
+      --background:#f3f7f4;
+      --danger:#b42318;
+      --shadow:0 16px 45px rgba(14,70,39,.12);
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Inter,Segoe UI,Arial,sans-serif;color:var(--ink);background:linear-gradient(135deg,#eef6f1 0%,#f9fbfa 50%,#edf5ef 100%);min-height:100vh}
+    .hero{background:linear-gradient(125deg,var(--primary-dark),var(--primary));color:white;padding:32px 20px 70px;position:relative;overflow:hidden}
+    .hero:after{content:"";position:absolute;width:320px;height:320px;border-radius:50%;background:rgba(255,255,255,.07);right:-70px;top:-145px}
+    .hero-inner{max-width:980px;margin:auto;position:relative;z-index:1}
+    .brand{display:flex;align-items:center;gap:12px;font-weight:700;letter-spacing:.3px}
+    .brand-mark{width:44px;height:44px;border-radius:12px;background:white;color:var(--primary);display:grid;place-items:center;font-weight:900;box-shadow:0 8px 20px rgba(0,0,0,.15)}
+    h1{font-size:clamp(1.7rem,4vw,2.7rem);line-height:1.12;margin:27px 0 10px;max-width:760px}
+    .hero p{max-width:780px;margin:0;color:#ddf0e4;line-height:1.6}
+    main{max-width:980px;margin:-42px auto 40px;padding:0 18px;position:relative;z-index:2}
+    .survey-card{background:var(--surface);border-radius:22px;box-shadow:var(--shadow);overflow:hidden;border:1px solid rgba(11,107,58,.08)}
+    .progress-wrap{padding:22px 28px 18px;border-bottom:1px solid var(--line);background:#fff}
+    .progress-meta{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:10px;font-size:.92rem}
+    .progress-meta strong{color:var(--primary)}
+    .progress{height:10px;background:#e6eee8;border-radius:999px;overflow:hidden}
+    .progress-bar{height:100%;width:16.66%;background:linear-gradient(90deg,var(--primary),#42a76e);border-radius:999px;transition:width .35s ease}
+    form{padding:30px}
+    .step{display:none;animation:fade .35s ease}
+    .step.active{display:block}
+    @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+    .step-kicker{color:var(--primary);font-size:.82rem;text-transform:uppercase;letter-spacing:1.2px;font-weight:800;margin-bottom:7px}
+    h2{margin:0 0 8px;font-size:1.55rem}
+    .step-desc{color:var(--muted);margin:0 0 25px;line-height:1.55}
+    .notice{background:var(--primary-soft);border-left:4px solid var(--primary);padding:15px 16px;border-radius:10px;margin-bottom:22px;line-height:1.5;font-size:.94rem}
+    .field{margin:0 0 23px}
+    .question{display:block;font-weight:700;margin-bottom:10px;line-height:1.4}
+    .required{color:var(--danger)}
+    .hint{display:block;color:var(--muted);font-size:.84rem;margin:-4px 0 10px}
+    input[type=text],input[type=email],input[type=number],select,textarea{
+      width:100%;border:1px solid #bdccc2;border-radius:11px;padding:12px 13px;font:inherit;color:var(--ink);background:#fff;outline:none;transition:.2s
+    }
+    input:focus,select:focus,textarea:focus{border-color:var(--primary);box-shadow:0 0 0 4px rgba(11,107,58,.10)}
+    textarea{min-height:105px;resize:vertical}
+    .options{display:grid;gap:9px}
+    .options.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .choice{display:flex;align-items:flex-start;gap:10px;border:1px solid var(--line);border-radius:11px;padding:11px 12px;font-weight:500;cursor:pointer;transition:.2s;background:#fff}
+    .choice:hover{border-color:#83b79a;background:#f8fcf9}
+    .choice:has(input:checked){border-color:var(--primary);background:var(--primary-soft);box-shadow:inset 0 0 0 1px var(--primary)}
+    .choice input{margin-top:2px;accent-color:var(--primary)}
+    .matrix-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:13px}
+    table{width:100%;border-collapse:collapse;min-width:700px}
+    th,td{padding:12px 9px;border-bottom:1px solid var(--line);text-align:center;font-size:.88rem}
+    th{background:#f1f7f3;color:var(--primary-dark);font-weight:750}
+    th:first-child,td:first-child{text-align:left;min-width:220px}
+    tr:last-child td{border-bottom:0}
+    td input{accent-color:var(--primary);transform:scale(1.1)}
+    .conditional{display:none;margin-top:14px;padding:16px;background:#f8faf8;border-radius:12px;border:1px dashed #a8bbaa}
+    .counter{color:var(--muted);font-size:.8rem;text-align:right;margin-top:5px}
+    .error{color:var(--danger);font-size:.82rem;margin-top:7px;display:none}
+    .invalid>.error{display:block}
+    .invalid input[type=text],.invalid input[type=email],.invalid select,.invalid textarea{border-color:var(--danger)}
+    .nav{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:24px;margin-top:24px;border-top:1px solid var(--line)}
+    button{border:0;border-radius:11px;padding:12px 20px;font:inherit;font-weight:750;cursor:pointer;transition:.2s}
+    button:hover{transform:translateY(-1px)}
+    .btn-primary{background:var(--primary);color:#fff;box-shadow:0 8px 18px rgba(11,107,58,.22)}
+    .btn-secondary{background:#edf3ef;color:var(--primary-dark)}
+    .btn-secondary:disabled{opacity:.45;cursor:not-allowed;transform:none}
+    .success{display:none;text-align:center;padding:38px 20px}
+    .success-icon{width:76px;height:76px;border-radius:50%;background:var(--primary-soft);color:var(--primary);display:grid;place-items:center;margin:0 auto 20px;font-size:2.2rem;font-weight:900}
+    .success h2{font-size:1.8rem}
+    .success p{color:var(--muted);max-width:620px;margin:12px auto 24px;line-height:1.6}
+    .success-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+    footer{text-align:center;color:var(--muted);font-size:.82rem;padding:18px}
+    .privacy-check{margin-top:16px}
+    @media(max-width:680px){
+      .hero{padding-top:23px}.progress-wrap{padding:18px}.survey-card{border-radius:16px}form{padding:22px 18px}.options.two{grid-template-columns:1fr}.nav button{flex:1}.progress-meta span:first-child{display:none}
+    }
+  </style>
+</head>
+<body>
+<header class="hero">
+  <div class="hero-inner">
+    <div class="brand"><div class="brand-mark">IU</div><span>Institución Universitaria del Putumayo</span></div>
+    <h1>Encuesta de percepción y necesidades del Portal Web de Egresados</h1>
+    <p>Su experiencia contribuirá a identificar oportunidades de mejora y a orientar el rediseño de un portal más útil, accesible y centrado en las necesidades de los egresados.</p>
+  </div>
+</header>
+
+<main>
+  <section class="survey-card">
+    <div class="progress-wrap" id="progressWrap">
+      <div class="progress-meta"><span>Avance de la encuesta</span><strong id="progressText">Sección 1 de 6 · 17%</strong></div>
+      <div class="progress" aria-label="Progreso"><div class="progress-bar" id="progressBar"></div></div>
+    </div>
+
+    <form id="surveyForm" novalidate>
+      <section class="step active" data-step="1">
+        <div class="step-kicker">Sección 1 de 6</div>
+        <h2>Consentimiento y caracterización</h2>
+        <p class="step-desc">Antes de comenzar, conozca el propósito del instrumento y suministre algunos datos generales.</p>
+        <div class="notice"><strong>Tratamiento de la información:</strong> los datos se recopilan exclusivamente con fines académicos y de investigación. Los resultados se analizarán de forma agregada. Participar es voluntario y puede retirarse antes de enviar la encuesta.</div>
+
+        <div class="field" data-required="radio">
+          <span class="question">1. ¿Acepta participar voluntariamente en esta encuesta? <span class="required">*</span></span>
+          <div class="options two">
+            <label class="choice"><input type="radio" name="consentimiento" value="Sí, acepto"> Sí, acepto</label>
+            <label class="choice"><input type="radio" name="consentimiento" value="No acepto"> No acepto</label>
+          </div><div class="error">Debe aceptar para continuar.</div>
+        </div>
+
+        <div class="field">
+          <label class="question" for="correo">2. Correo electrónico <span class="hint">Opcional. Puede omitirse si la recolección será anónima.</span></label>
+          <input id="correo" name="correo" type="email" placeholder="nombre@correo.com">
+        </div>
+
+        <div class="field" data-required="select">
+          <label class="question" for="programa">3. Programa académico del cual egresó <span class="required">*</span></label>
+          <select id="programa" name="programa"><option value="">Seleccione una opción</option><option>Ingeniería de Sistemas</option><option>Ingeniería Ambiental</option><option>Ingeniería Forestal</option><option>Ingeniería civil</option><option>Tecnología en desarrollo de software</option><option>Tecnología en obras civiles</option><option>Tecnología en recursos forestales</option><option>Ingeniería Agroindustrial</option><option>Tecnología en producción agroindustrial</option><option>Tecnología en saneamiento ambiental</option><option>Administración de empresas</option><option>Contaduría Publica</option><option>Tecnología en gestión empresarial</option><option>Tecnología en gestión contable</option><option>Administración y contabilidad sistematizada</option><option>Otra</option></select>
+          <div class="error">Seleccione una opción.</div>
+        </div>
+
+        <div class="field" data-required="select">
+          <label class="question" for="graduacion">4. Año de graduación <span class="required">*</span></label>
+          <select id="graduacion" name="graduacion"><option value="">Seleccione una opción</option><option>Antes de 2015</option><option>2015 a 2019</option><option>2020 a 2023</option><option>2024 a 2026</option></select>
+          <div class="error">Seleccione una opción.</div>
+        </div>
+
+        <div class="field" data-required="select">
+          <label class="question" for="vinculacion">5. Relación actual con la Institución <span class="required">*</span></label>
+          <select id="vinculacion" name="vinculacion"><option value="">Seleccione una opción</option><option>Egresado</option><option>Egresado y docente</option><option>Egresado y administrativo</option><option>Otra</option></select>
+          <div class="error">Seleccione una opción.</div>
+        </div>
+      </section>
+
+      <section class="step" data-step="2">
+        <div class="step-kicker">Sección 2 de 6</div><h2>Conocimiento y uso actual</h2>
+        <p class="step-desc">Queremos conocer su nivel de familiaridad con la sección de Egresados.</p>
+        <div class="field" data-required="radio">
+          <span class="question">6. ¿Conoce la sección de Egresados del portal web institucional? <span class="required">*</span></span>
+          <div class="options two"><label class="choice"><input type="radio" name="conoce_portal" value="Sí"> Sí</label><label class="choice"><input type="radio" name="conoce_portal" value="No"> No</label></div>
+          <div class="error">Seleccione una opción.</div>
+        </div>
+        <div id="usageBlock">
+          <div class="field" data-required="radio"><span class="question">7. ¿Con qué frecuencia visita la sección? <span class="required">*</span></span>
+            <div class="options two"><label class="choice"><input type="radio" name="frecuencia" value="Frecuentemente"> Frecuentemente</label><label class="choice"><input type="radio" name="frecuencia" value="Algunas veces"> Algunas veces</label><label class="choice"><input type="radio" name="frecuencia" value="Casi nunca"> Casi nunca</label><label class="choice"><input type="radio" name="frecuencia" value="Nunca"> Nunca</label></div><div class="error">Seleccione una opción.</div>
+          </div>
+          <div class="field"><span class="question">8. ¿Qué contenidos ha consultado? <span class="hint">Puede seleccionar varias opciones.</span></span>
+            <div class="options two"><label class="choice"><input type="checkbox" name="contenidos" value="Ofertas laborales"> Ofertas laborales</label><label class="choice"><input type="checkbox" name="contenidos" value="Noticias institucionales"> Noticias institucionales</label><label class="choice"><input type="checkbox" name="contenidos" value="Educación continua"> Educación continua</label><label class="choice"><input type="checkbox" name="contenidos" value="Eventos"> Eventos y actividades</label><label class="choice"><input type="checkbox" name="contenidos" value="Convenios"> Convenios y beneficios</label><label class="choice"><input type="checkbox" name="contenidos" value="Encuestas"> Encuestas</label></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="step" data-step="3">
+        <div class="step-kicker">Sección 3 de 6</div><h2>Experiencia de uso</h2>
+        <p class="step-desc">Califique su experiencia con el portal actual. Si no lo conoce, seleccione “No aplica”.</p>
+        <div class="field" data-required="matrix">
+          <div class="matrix-wrap"><table><thead><tr><th>Aspecto</th><th>Muy deficiente</th><th>Deficiente</th><th>Aceptable</th><th>Bueno</th><th>Excelente</th><th>No aplica</th></tr></thead><tbody>
+            <tr><td>9. Facilidad para encontrar información</td><td><input type="radio" name="exp_facilidad" value="1"></td><td><input type="radio" name="exp_facilidad" value="2"></td><td><input type="radio" name="exp_facilidad" value="3"></td><td><input type="radio" name="exp_facilidad" value="4"></td><td><input type="radio" name="exp_facilidad" value="5"></td><td><input type="radio" name="exp_facilidad" value="No aplica"></td></tr>
+            <tr><td>10. Organización de los contenidos</td><td><input type="radio" name="exp_organizacion" value="1"></td><td><input type="radio" name="exp_organizacion" value="2"></td><td><input type="radio" name="exp_organizacion" value="3"></td><td><input type="radio" name="exp_organizacion" value="4"></td><td><input type="radio" name="exp_organizacion" value="5"></td><td><input type="radio" name="exp_organizacion" value="No aplica"></td></tr>
+            <tr><td>11. Claridad de la información</td><td><input type="radio" name="exp_claridad" value="1"></td><td><input type="radio" name="exp_claridad" value="2"></td><td><input type="radio" name="exp_claridad" value="3"></td><td><input type="radio" name="exp_claridad" value="4"></td><td><input type="radio" name="exp_claridad" value="5"></td><td><input type="radio" name="exp_claridad" value="No aplica"></td></tr>
+            <tr><td>12. Actualización de los contenidos</td><td><input type="radio" name="exp_actualizacion" value="1"></td><td><input type="radio" name="exp_actualizacion" value="2"></td><td><input type="radio" name="exp_actualizacion" value="3"></td><td><input type="radio" name="exp_actualizacion" value="4"></td><td><input type="radio" name="exp_actualizacion" value="5"></td><td><input type="radio" name="exp_actualizacion" value="No aplica"></td></tr>
+            <tr><td>13. Diseño visual</td><td><input type="radio" name="exp_diseno" value="1"></td><td><input type="radio" name="exp_diseno" value="2"></td><td><input type="radio" name="exp_diseno" value="3"></td><td><input type="radio" name="exp_diseno" value="4"></td><td><input type="radio" name="exp_diseno" value="5"></td><td><input type="radio" name="exp_diseno" value="No aplica"></td></tr>
+          </tbody></table></div><div class="error">Responda todos los aspectos de la matriz.</div>
+        </div>
+      </section>
+
+      <section class="step" data-step="4">
+        <div class="step-kicker">Sección 4 de 6</div><h2>Necesidades y servicios</h2>
+        <p class="step-desc">Seleccione los servicios que aportarían mayor valor a su relación con la Institución.</p>
+        <div class="field" data-required="checkbox" data-min="1"><span class="question">14. ¿Qué funcionalidades le gustaría encontrar en el nuevo portal? <span class="required">*</span></span><span class="hint">Seleccione una o varias.</span>
+          <div class="options two"><label class="choice"><input type="checkbox" name="funcionalidades" value="Bolsa de empleo"> Bolsa de empleo</label><label class="choice"><input type="checkbox" name="funcionalidades" value="Actualizar hoja de vida"> Actualización de hoja de vida</label><label class="choice"><input type="checkbox" name="funcionalidades" value="Certificados en línea"> Certificados en línea</label><label class="choice"><input type="checkbox" name="funcionalidades" value="Eventos"> Inscripción a eventos</label><label class="choice"><input type="checkbox" name="funcionalidades" value="Convenios"> Convenios y descuentos</label><label class="choice"><input type="checkbox" name="funcionalidades" value="Educación continua"> Educación continua</label><label class="choice"><input type="checkbox" name="funcionalidades" value="Red profesional"> Red de contactos profesionales</label><label class="choice"><input type="checkbox" name="funcionalidades" value="Atención en línea"> Atención en línea</label></div><div class="error">Seleccione al menos una opción.</div>
+        </div>
+        <div class="field" data-required="radio"><span class="question">15. ¿El portal actual satisface sus necesidades de información? <span class="required">*</span></span>
+          <div class="options two"><label class="choice"><input type="radio" name="satisface" value="Sí"> Sí</label><label class="choice"><input type="radio" name="satisface" value="Parcialmente"> Parcialmente</label><label class="choice"><input type="radio" name="satisface" value="No"> No</label><label class="choice"><input type="radio" name="satisface" value="No aplica"> No aplica</label></div><div class="error">Seleccione una opción.</div>
+        </div>
+        <div class="field"><label class="question" for="tramites">16. ¿Qué otro trámite o servicio le gustaría realizar desde el portal?</label><textarea id="tramites" name="otros_tramites" maxlength="500" placeholder="Escriba su respuesta"></textarea><div class="counter"><span data-count="tramites">0</span>/500</div></div>
+      </section>
+
+      <section class="step" data-step="5">
+        <div class="step-kicker">Sección 5 de 6</div><h2>Importancia de funcionalidades</h2>
+        <p class="step-desc">Esta valoración permitirá priorizar los componentes del rediseño.</p>
+        <div class="field" data-required="matrix">
+          <div class="matrix-wrap"><table><thead><tr><th>Funcionalidad</th><th>Nada importante</th><th>Poco importante</th><th>Moderadamente importante</th><th>Importante</th><th>Muy importante</th></tr></thead><tbody>
+            <tr><td>17. Bolsa de empleo</td><td><input type="radio" name="imp_empleo" value="1"></td><td><input type="radio" name="imp_empleo" value="2"></td><td><input type="radio" name="imp_empleo" value="3"></td><td><input type="radio" name="imp_empleo" value="4"></td><td><input type="radio" name="imp_empleo" value="5"></td></tr>
+            <tr><td>18. Convenios y beneficios</td><td><input type="radio" name="imp_convenios" value="1"></td><td><input type="radio" name="imp_convenios" value="2"></td><td><input type="radio" name="imp_convenios" value="3"></td><td><input type="radio" name="imp_convenios" value="4"></td><td><input type="radio" name="imp_convenios" value="5"></td></tr>
+            <tr><td>19. Cursos y diplomados</td><td><input type="radio" name="imp_cursos" value="1"></td><td><input type="radio" name="imp_cursos" value="2"></td><td><input type="radio" name="imp_cursos" value="3"></td><td><input type="radio" name="imp_cursos" value="4"></td><td><input type="radio" name="imp_cursos" value="5"></td></tr>
+            <tr><td>20. Eventos para egresados</td><td><input type="radio" name="imp_eventos" value="1"></td><td><input type="radio" name="imp_eventos" value="2"></td><td><input type="radio" name="imp_eventos" value="3"></td><td><input type="radio" name="imp_eventos" value="4"></td><td><input type="radio" name="imp_eventos" value="5"></td></tr>
+            <tr><td>21. Red de contactos profesionales</td><td><input type="radio" name="imp_red" value="1"></td><td><input type="radio" name="imp_red" value="2"></td><td><input type="radio" name="imp_red" value="3"></td><td><input type="radio" name="imp_red" value="4"></td><td><input type="radio" name="imp_red" value="5"></td></tr>
+          </tbody></table></div><div class="error">Responda todos los aspectos de la matriz.</div>
+        </div>
+      </section>
+
+      <section class="step" data-step="6">
+        <div class="step-kicker">Sección 6 de 6</div><h2>Satisfacción y recomendaciones</h2>
+        <p class="step-desc">Para finalizar, comparta su percepción general y sus prioridades de mejora.</p>
+        <div class="field" data-required="radio"><span class="question">22. ¿Qué tan satisfecho está con el portal actual? <span class="required">*</span></span>
+          <div class="options"><label class="choice"><input type="radio" name="satisfaccion" value="Muy insatisfecho"> Muy insatisfecho</label><label class="choice"><input type="radio" name="satisfaccion" value="Insatisfecho"> Insatisfecho</label><label class="choice"><input type="radio" name="satisfaccion" value="Ni satisfecho ni insatisfecho"> Ni satisfecho ni insatisfecho</label><label class="choice"><input type="radio" name="satisfaccion" value="Satisfecho"> Satisfecho</label><label class="choice"><input type="radio" name="satisfaccion" value="Muy satisfecho"> Muy satisfecho</label><label class="choice"><input type="radio" name="satisfaccion" value="No aplica"> No aplica</label></div><div class="error">Seleccione una opción.</div>
+        </div>
+        <div class="field" data-required="checkbox" data-min="1" data-max="3"><span class="question">23. ¿Cuáles aspectos deberían mejorarse prioritariamente? <span class="required">*</span></span><span class="hint">Seleccione máximo tres.</span>
+          <div class="options two"><label class="choice"><input type="checkbox" name="prioridades" value="Diseño visual"> Diseño visual</label><label class="choice"><input type="checkbox" name="prioridades" value="Facilidad de uso"> Facilidad de uso</label><label class="choice"><input type="checkbox" name="prioridades" value="Actualización"> Actualización de contenidos</label><label class="choice"><input type="checkbox" name="prioridades" value="Comunicación"> Comunicación institucional</label><label class="choice"><input type="checkbox" name="prioridades" value="Servicios"> Servicios para egresados</label><label class="choice"><input type="checkbox" name="prioridades" value="Empleo"> Ofertas laborales</label><label class="choice"><input type="checkbox" name="prioridades" value="Formación"> Educación continua</label><label class="choice"><input type="checkbox" name="prioridades" value="Accesibilidad móvil"> Accesibilidad desde celular</label></div><div class="error">Seleccione entre una y tres opciones.</div>
+        </div>
+        <div class="field"><label class="question" for="sugerencias">24. ¿Qué sugerencia adicional tiene para mejorar el Portal de Egresados?</label><textarea id="sugerencias" name="sugerencias" maxlength="700" placeholder="Comparta aquí su recomendación"></textarea><div class="counter"><span data-count="sugerencias">0</span>/700</div></div>
+      </section>
+
+      <div class="nav" id="navigation"><button type="button" class="btn-secondary" id="prevBtn" disabled>Anterior</button><button type="button" class="btn-primary" id="nextBtn">Siguiente</button></div>
+    </form>
+
+    <section class="success" id="successPanel">
+      <div class="success-icon">✓</div><h2>Encuesta completada</h2>
+      <p>La respuesta quedó preparada en este navegador. Este prototipo no envía información a un servidor. Puede descargar una copia en formato CSV para revisar o consolidar los resultados.</p>
+      <div class="success-actions"><button class="btn-primary" id="downloadBtn">Descargar respuesta CSV</button><button class="btn-secondary" id="printBtn">Imprimir</button><button class="btn-secondary" id="restartBtn">Nueva respuesta</button></div>
+    </section>
+    <footer>Prototipo académico · Portal Web de Egresados UNIPUTUMAYO</footer>
+  </section>
+</main>
+
+<script>
+(() => {
+  const form = document.getElementById('surveyForm');
+  const steps = [...document.querySelectorAll('.step')];
+  const nextBtn = document.getElementById('nextBtn');
+  const prevBtn = document.getElementById('prevBtn');
+  const progressBar = document.getElementById('progressBar');
+  const progressText = document.getElementById('progressText');
+  const successPanel = document.getElementById('successPanel');
+  let current = 0;
+  let finalData = {};
+
+  function namesIn(field){ return [...new Set([...field.querySelectorAll('input[type=radio]')].map(x=>x.name))]; }
+  function validate(step){
+    let valid = true;
+    step.querySelectorAll('.field[data-required]').forEach(field => {
+      field.classList.remove('invalid');
+      const type = field.dataset.required;
+      let ok = true;
+      if(type === 'input') ok = !!field.querySelector('input').value.trim();
+      if(type === 'select') ok = !!field.querySelector('select').value;
+      if(type === 'radio') ok = !!field.querySelector('input[type=radio]:checked');
+      if(type === 'checkbox'){
+        const n = field.querySelectorAll('input[type=checkbox]:checked').length;
+        ok = n >= Number(field.dataset.min || 1) && n <= Number(field.dataset.max || 999);
+      }
+      if(type === 'matrix') ok = namesIn(field).every(name => field.querySelector(`input[name="${name}"]:checked`));
+      if(field.querySelector('[name=consentimiento]') && field.querySelector('[name=consentimiento]:checked')?.value !== 'Sí, acepto') ok = false;
+      if(!ok){field.classList.add('invalid');valid=false;}
+    });
+    const email = step.querySelector('input[type=email]');
+    if(email && email.value && !email.checkValidity()){email.closest('.field').classList.add('invalid');valid=false;}
+    if(!valid) step.querySelector('.invalid')?.scrollIntoView({behavior:'smooth',block:'center'});
+    return valid;
+  }
+
+  function showStep(i){
+    steps.forEach((s,n)=>s.classList.toggle('active',n===i));
+    current=i; const pct=Math.round(((i+1)/steps.length)*100);
+    progressBar.style.width=pct+'%'; progressText.textContent=`Sección ${i+1} de ${steps.length} · ${pct}%`;
+    prevBtn.disabled=i===0; nextBtn.textContent=i===steps.length-1?'Enviar encuesta':'Siguiente';
+    window.scrollTo({top:document.querySelector('main').offsetTop-20,behavior:'smooth'});
+  }
+  nextBtn.addEventListener('click',()=>{
+    if(!validate(steps[current])) return;
+    if(current < steps.length-1) showStep(current+1); else submitSurvey();
+  });
+  prevBtn.addEventListener('click',()=>{if(current>0)showStep(current-1)});
+
+  document.querySelectorAll('textarea[maxlength]').forEach(t=>t.addEventListener('input',()=>{
+    document.querySelector(`[data-count="${t.id}"]`).textContent=t.value.length;
+  }));
+
+  document.querySelectorAll('input[name="prioridades"]').forEach(cb=>cb.addEventListener('change',()=>{
+    const checked=[...document.querySelectorAll('input[name="prioridades"]:checked')];
+    if(checked.length>3){cb.checked=false;alert('Puede seleccionar máximo tres prioridades.');}
+  }));
+
+  document.querySelectorAll('input[name="conoce_portal"]').forEach(r=>r.addEventListener('change',()=>{
+    if(r.checked && r.value==='No'){
+      document.querySelectorAll('input[name="frecuencia"]').forEach(x=>x.checked=x.value==='Nunca');
+      document.querySelectorAll('input[name="contenidos"]').forEach(x=>x.checked=false);
+    }
+  }));
+
+  function collect(){
+    const fd=new FormData(form), data={};
+    for(const [k,v] of fd.entries()) data[k]=data[k] ? (Array.isArray(data[k])?[...data[k],v]:[data[k],v]) : v;
+    data.fecha_respuesta=new Date().toLocaleString('es-CO'); return data;
+  }
+  function submitSurvey(){
+    finalData=collect(); form.style.display='none'; document.getElementById('progressWrap').style.display='none'; successPanel.style.display='block';window.scrollTo({top:document.querySelector('main').offsetTop-20,behavior:'smooth'});
+  }
+  function csvCell(v){const text=Array.isArray(v)?v.join(' | '):String(v??'');return '"'+text.replaceAll('"','""')+'"';}
+  document.getElementById('downloadBtn').addEventListener('click',()=>{
+    const keys=Object.keys(finalData); const csv='\ufeff'+keys.map(csvCell).join(',')+'\n'+keys.map(k=>csvCell(finalData[k])).join(',');
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='respuesta_encuesta_egresados.csv';a.click();URL.revokeObjectURL(a.href);
+  });
+  document.getElementById('printBtn').addEventListener('click',()=>window.print());
+  document.getElementById('restartBtn').addEventListener('click',()=>{form.reset();form.style.display='block';document.getElementById('progressWrap').style.display='block';successPanel.style.display='none';showStep(0)});
+})();
+</script>
+</body>
+</html>
